@@ -1,0 +1,322 @@
+External functions
+-malloc & free
+-read => ssize_t read(int fildes, void *buf, size_t nbyte);
+-when read returns 0, there is nothing to read. and contents of the file ended
+//ssize_t can return -1 for failing purposes
+
+Read from file descriptor, or terminal line by line (fd) in the read call
+one static variable
+
+method 1
+-get whole txt file's characters to a static char*
+-calculate the amount of characters until first '\n'
+-allocate memory with size of buffer size had been given
+	there should be a default buffer size as well
+-write the output, read other part if you didn't come across '\n'
+-use --- to remove the first line of static char*'s data
+-get next line
+
+method 2
+-get the buffer size and read the file one buffer by buffer.
+-have a char* for line characters which we may add characters with ft_strjoin, memcpy, memmove.
+-get the line length with searching the first \n or \0 char. while(str && str[i] != "\n")
+-allocate memory for line length. modify strchr with return value of int.
+-get the line, static variable should be the line variable which we allocate it's size before
+the buffer copying happens.
+
+----------------------------------------------------------------------------------------------------
+chatgpt
+
+
+hi i'm working on get next line project. I want to understand this concept; Because you will have to read files in get_next_line(), add this option to your
+compiler call: -D BUFFER_SIZE=n
+It will define the buffer size for read(). i understand i need to declare this BUFFER_SIZE in header. but i don't really understand how to modify it. can you explain?
+
+Of course! This is an important concept in get_next_line, and it's actually simpler than it might seem. Let's break it down.
+
+1. What is BUFFER_SIZE?
+In get_next_line(), you'll use the read() function to read a file.
+
+The syntax is:
+
+
+c
+read(fd, buffer, count);
+The third argument, count, tells read() how many bytes you want to read at a time.
+
+For example:
+
+
+c
+read(fd, buffer, 10);
+This means: read up to 10 bytes from the file and store them in buffer.
+
+BUFFER_SIZE is simply a way to make this number configurable.
+
+2. How do you define BUFFER_SIZE?
+You might think you need to declare it in your header file, but there's something important to understand.
+
+You can define it in two different ways.
+
+Option A: Define it in your header file
+
+
+c
+#ifndef BUFFER_SIZE
+# define BUFFER_SIZE 42
+#endif
+This means that if BUFFER_SIZE hasn't already been defined, its default value will be 42.
+
+Option B: Define it when compiling
+
+This is what your subject is asking you to support.
+
+For example:
+
+
+bash
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=10 get_next_line.c
+The -D option tells the compiler:
+
+"Before compiling my code, define a macro called BUFFER_SIZE with the value 10."
+
+You don't need to modify your header file every time!
+
+3. How do you use it in get_next_line()?
+For example, your code might look like this:
+
+
+c
+#include "get_next_line.h"
+
+char *get_next_line(int fd)
+{
+    char    buffer[BUFFER_SIZE + 1];
+
+    read(fd, buffer, BUFFER_SIZE);
+
+    return (NULL);
+}
+Here:
+
+If BUFFER_SIZE is 10, your buffer has 11 characters.
+
+If BUFFER_SIZE is 100, your buffer has 101 characters.
+
+If BUFFER_SIZE is 1, your buffer has 2 characters.
+
+The extra character is useful for adding the null terminator '\0' when treating the buffer as a string.
+
+4. How can you test different BUFFER_SIZE values?
+Imagine you have a file called test.txt.
+
+You can compile your program with different values:
+
+Test 1:
+
+
+bash
+cc -D BUFFER_SIZE=1 *.c
+Reads one byte at a time.
+
+Test 2:
+
+
+bash
+cc -D BUFFER_SIZE=10 *.c
+Reads up to 10 bytes at a time.
+
+Test 3:
+
+
+bash
+cc -D BUFFER_SIZE=1000 *.c
+Reads up to 1000 bytes at a time.
+
+Your get_next_line() should work correctly with all these values!
+
+5. The important thing to remember
+Think of BUFFER_SIZE as an adjustable reading capacity.
+
+read() is the function that reads the file.
+
+BUFFER_SIZE determines how many bytes it tries to read per call.
+
+-D BUFFER_SIZE=n lets the person compiling your project choose that number.
+
+One important tip for 42: Use this in your header:
+
+
+c
+#ifndef BUFFER_SIZE
+# define BUFFER_SIZE 42
+#endif
+This gives you a default value while allowing the evaluator to override it using -D BUFFER_SIZE=n.
+
+You don't need to change your code depending on the value. Your implementation should adapt automatically.
+
+A little question to check your understanding:
+
+If BUFFER_SIZE=5 and your file contains:
+
+
+text
+HelloWorld
+How many times would read() need to be called to read all 10 characters, assuming each call successfully reads 5 bytes?
+
+
+3 times? i assume 2 calls for "hello" and "world" and 3'rd for \0 character
+
+Very close! You're correct that it takes 2 calls, but there's one small detail to understand. 😊
+
+Your file contains:
+
+
+text
+HelloWorld
+That's 10 characters (10 bytes, assuming ASCII).
+
+With BUFFER_SIZE = 5:
+
+First call to read():
+
+
+text
+Hello
+5 bytes read.
+
+Second call to read():
+
+
+text
+World
+5 bytes read.
+
+2 calls
+There is no third call needed for '\0'!
+
+Why?
+The null terminator '\0' is not part of the file. It's something you add yourself when you want to treat the bytes you've read as a C string.
+
+For example:
+
+
+c
+char buffer[BUFFER_SIZE + 1];
+
+int bytes_read = read(fd, buffer, BUFFER_SIZE);
+
+if (bytes_read >= 0)
+    buffer[bytes_read] = '\0';
+Notice:
+
+read() reads up to BUFFER_SIZE bytes.
+
+bytes_read tells you how many bytes were actually read.
+
+You add '\0' yourself after the bytes read.
+
+One more question!
+Imagine BUFFER_SIZE = 5, but your file contains only:
+
+
+text
+Hi
+How many bytes will read() return on its first call?
+
+A. 5 bytes
+
+B. 2 bytes
+
+C. 6 bytes
+
+Think about it! This is a really important concept for understanding get_next_line().
+
+
+B
+
+Correct! B — 2 bytes 🎉
+Exactly!
+
+Even though BUFFER_SIZE = 5, read() doesn't have to read 5 bytes. It reads up to 5 bytes.
+
+Since your file contains only Hi, it returns 2.
+
+
+c
+char buffer[BUFFER_SIZE + 1];
+
+int bytes_read = read(fd, buffer, BUFFER_SIZE);
+
+// bytes_read = 2
+buffer[bytes_read] = '\0';
+Your buffer now contains:
+
+
+text
+H i \0
+One last important detail for get_next_line()
+When read() reaches the end of a file (EOF), it returns 0.
+
+Positive number → number of bytes successfully read.
+
+0 → end of file.
+
+-1 → an error occurred.
+
+Understanding these three return values is essential for implementing get_next_line() correctly.
+
+You're getting it! Keep going. 💪
+
+
+get_next_line()
+    |
+    |-- validate fd and BUFFER_SIZE
+    |
+    |-- read_and_store(fd, storage[fd])
+    |       |
+    |       |-- allocate temporary buffer
+    |       |-- read()
+    |       |-- append to storage
+    |       |-- repeat until newline or EOF
+    |
+    |-- extract_line(storage[fd])
+    |
+    |-- update_storage(storage[fd])
+    |
+    |-- return line
+--------------------------------------------------------
+          get_next_line(fd)
+                  |
+                  v
+          Is storage empty
+          or missing '\n'?
+                  |
+                  v
+             read_and_store
+                  |
+                  v
+          Is there a newline?
+             /          \
+           Yes           No
+            |             |
+            v             v
+       extract_line    EOF/error
+            |             |
+            v             v
+      update_storage   Handle result
+            |
+            v
+       return line
+--------------------------------------------------------
+
+char    *get_next_line(int fd);
+
+char    *read_and_store(int fd, char *storage);
+char    *extract_line(char *storage);
+char    *update_storage(char *storage);
+
+int     find_newline(char *str);
+size_t  ft_strlen(char *str);
+char    *ft_strjoin(char *s1, char *s2);
+--------------------------------------------------------
