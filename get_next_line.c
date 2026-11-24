@@ -6,7 +6,7 @@
 /*   By: akadirog <akadirog@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/11/13 15:14:44 by akadirog      #+#    #+#                 */
-/*   Updated: 2026/11/24 17:30:06 by akadirog      ########   odam.nl         */
+/*   Updated: 2026/11/24 18:56:10 by akadirog      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@ char	*get_next_line(int fd)
 	// static char	*txt_data;
 	// static char	*line;
 	char		buffer[BUFFER_SIZE];
+	char		*line;
 	ssize_t		bytes;
 
 	if (BUFFER_SIZE < 1 || fd < 0)
@@ -26,6 +27,6 @@ char	*get_next_line(int fd)
 		return ("error");
 	if (bytes < BUFFER_SIZE)
 		buffer[bytes] = '\0';
-	write (1, buffer, bytes);
+	write (fd, buffer, bytes);
 	return (NULL);
 }

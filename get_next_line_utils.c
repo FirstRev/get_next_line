@@ -6,7 +6,7 @@
 /*   By: akadirog <akadirog@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/11/24 15:41:49 by akadirog      #+#    #+#                 */
-/*   Updated: 2026/11/24 17:26:41 by akadirog      ########   odam.nl         */
+/*   Updated: 2026/11/24 18:52:40 by akadirog      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ size_t	ft_strlen(const char *s)
 	return (count);
 }
 
-ssize_t	*ft_strchr(const char *s, int c) // returns amount of characters before c character
+ssize_t	ft_strchr(const char *s, int c) // returns amount of characters before c character
 {
 	char		*str;
 	size_t		i;
