@@ -2,3 +2,6 @@ gnl_tester-main/
 gnl_main.c
 sheet.txt
 .Makefile
+test.txt
+a.out
+save.c

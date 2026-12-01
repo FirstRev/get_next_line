@@ -320,3 +320,56 @@ int     find_newline(char *str);
 size_t  ft_strlen(char *str);
 char    *ft_strjoin(char *s1, char *s2);
 --------------------------------------------------------
+
+
+Add a parameter for the ending index (the result of has_newline()).
+
+Calculate the number of characters to extract.
+
+Allocate to_add.
+
+Use ft_memmove() to copy the characters.
+
+Append using ft_strjoin().
+
+Update nx_in.
+
+get_next_line(fd)
+    |
+    v
+Validate fd and BUFFER_SIZE
+    |
+    v
+Initialize persistent buffer state
+    |
+    v
+Create empty line
+    |
+    v
+Check unread buffer contents
+    |
+    +---- Buffer exhausted? ---- YES
+    |                              |
+    |                              v
+    |                         fill_buffer()
+    |                              |
+    |                         EOF / error?
+    |                              |
+    v                              v
+Find newline                   Return line
+    |
+    +---- Found? ---- YES
+    |                   |
+    |                   v
+    |              Extract through '\n'
+    |                   |
+    |                   v
+    |              Return line
+    |
+    NO
+    |
+    v
+Extract remaining characters
+    |
+    v
+Repeat

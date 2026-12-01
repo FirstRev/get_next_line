@@ -6,7 +6,7 @@
 /*   By: akadirog <akadirog@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/11/24 15:41:49 by akadirog      #+#    #+#                 */
-/*   Updated: 2026/11/24 18:52:40 by akadirog      ########   odam.nl         */
+/*   Updated: 2026/12/01 19:53:24 by akadirog      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,44 +22,33 @@ size_t	ft_strlen(const char *s)
 	return (count);
 }
 
-ssize_t	ft_strchr(const char *s, int c) // returns amount of characters before c character
+void	*ft_memmove(void *dest, const void *src, size_t n)
 {
-	char		*str;
-	size_t		i;
-
-	str = (char *)s;
-	if ((unsigned char)c == 0)
-		return (ft_strlen(str));
-	i = 0;
-	while (i < ft_strlen(str))
-	{
-		if (str[i] == (unsigned char)c)
-			return (i);
-		i++;
-	}
-	return (-1);
-}
-
-void	*ft_memcpy(void *dest, const void *src, size_t n)
-{
-	char		*dststr;
-	const char	*srcstr;
 	size_t		i;
 
 	i = 0;
 	if (!dest && !src)
 		return (dest);
-	dststr = dest;
-	srcstr = src;
-	while (i < n)
+	if (dest < src)
 	{
-		dststr[i] = srcstr[i];
-		i++;
+		while (i < n)
+		{
+			((char *)dest)[i] = ((char *)src)[i];
+			i++;
+		}
+	}
+	else
+	{
+		while (n > 0)
+		{
+			((char *)dest)[n - 1] = ((char *)src)[n - 1];
+			n--;
+		}
 	}
 	return (dest);
 }
 
-char	*ft_strjoin(char const *s1, char const *s2)
+char	*ft_strjoin(char *s1, char const *s2)
 {
 	char	*strfinal;
 	size_t	len1;
@@ -70,19 +59,35 @@ char	*ft_strjoin(char const *s1, char const *s2)
 	len2 = ft_strlen(s2);
 	strfinal = malloc(len1 + len2 + 1);
 	if (strfinal == NULL)
-		return (NULL);
-	i = 0;
-	while (i < len1)
 	{
+		free(s1);
+		return (NULL);	
+	}
+	i = 0;
+	while (i++ < len1)
 		strfinal[i] = (char)s1[i];
-		i++;
-	}
 	i = 0;
-	while (i < len2)
-	{
+	while (i++ < len2)
 		strfinal[i + len1] = (char)s2[i];
-		i++;
-	}
+	free(s1);
 	strfinal[len1 + len2] = '\0';
 	return (strfinal);
+}
+
+char *make_line(char *line)
+{
+	char *real_line;
+	int i;
+
+	i = 0;
+	while (line[i] && line[i] != SEP)
+		i++;
+	if (!line[i])
+		return (NULL);
+	real_line = malloc(i + 2);
+	if (!real_line)
+		return(NULL);
+	ft_memmove(real_line, line, i + 1);
+	real_line[i + 1] = '\0';
+	return(real_line);
 }
