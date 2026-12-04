@@ -6,7 +6,7 @@
 /*   By: akadirog <akadirog@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/11/18 18:19:34 by akadirog      #+#    #+#                 */
-/*   Updated: 2026/12/01 19:15:48 by akadirog      ########   odam.nl         */
+/*   Updated: 2026/12/04 20:42:10 by akadirog      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@
 # define GET_NEXT_LINE_H
 #include <stdlib.h>
 #include <unistd.h>
+
+//REMOVE REMOVE BEFORE SET THE PROJECT REMOVE REMOVE REMOVE
 #include <stdio.h>
 
 #ifndef BUFFER_SIZE
@@ -25,16 +27,17 @@
 typedef struct s_buffer
 {
 	char	memory[BUFFER_SIZE + 1]; 	// +1 for '\0'
-	int		nx_in; 						//-1 if no \n preserved
+	int		nx_in; 						//-1 if no \n preservedclear
 }			t_buffer;
 
 //GNL functions
 char	*get_next_line(int fd);
-char	*make_line(char *line);
+// char	*make_line(char *line);
 
 //utilities
 size_t	ft_strlen(const char *s);
+char	*ft_strchr(const char *s, int c);
 void	*ft_memmove(void *dest, const void *src, size_t n);
-char	*ft_strjoin(char *s1, char const *s2);
+// char	*ft_strjoin(char *s1, char const *s2);
 
 #endif

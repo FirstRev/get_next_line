@@ -373,3 +373,471 @@ Extract remaining characters
     |
     v
 Repeat
+
+
+BIG GPT TYM 
+
+BIG GPT IS BACK. 😂
+
+First, your answer about nx_in: completely reasonable. And honestly, I agree with your decision.
+
+Using an index instead of shifting memory is a perfectly valid design. You're effectively treating your buffer as a small array with a read cursor. That's a nice way to avoid unnecessary copying.
+
+Now, I've gone through your updated implementation. You've fixed several things, but I can see exactly why you're not getting the expected output.
+
+There are four major logical problems, plus a couple of memory-management issues.
+
+Let's debug them in order.
+
+1. The biggest problem: fill_buf_remains()
+You fixed the source pointer. Good!
+
+But look at this:
+
+
+c
+while (buffer->memory[i] && buffer->memory[i] != SEP)
+    i++;
+Then:
+
+
+c
+ft_memmove(to_add, &buffer->memory[buffer->nx_in],
+    i - buffer->nx_in);
+You're still excluding the newline from the copied data.
+
+For example:
+
+
+text
+memory = "Hello\nWorld"
+nx_in  = 0
+Your function returns:
+
+
+text
+"Hello"
+But GNL must return:
+
+
+text
+"Hello\n"
+You need to decide whether your copy length includes the separator.
+
+There's also a more serious issue:
+
+
+c
+i = buffer->nx_in;
+What happens when nx_in == -1?
+
+You start indexing your array at -1, which is undefined behaviour.
+
+Your commented-out code was actually pointing in the right direction: you need to handle the -1 case.
+
+One more thing: if allocation fails, you return NULL without freeing line. That's a potential memory leak.
+
+2. fill_from_buf() — You're still excluding the newline
+You have:
+
+
+c
+while (buffer->memory[i] && buffer->memory[i] != SEP)
+    i++;
+And:
+
+
+c
+ft_memmove(&to_add[line_len], buffer->memory, i);
+Same issue.
+
+If the buffer contains:
+
+
+text
+"Hello\nWorld"
+You append only "Hello".
+
+Your newline detection and preservation logic is actually looking for the newline correctly:
+
+
+c
+if (buffer->memory[i] == SEP && buffer->memory[i + 1])
+    buffer->nx_in = i + 1;
+But you're not including the newline in the resulting line.
+
+Hint: Think about the difference between the index of the newline and the number of characters you need to copy.
+
+For example, if the newline is at index 5, how many characters do you need to copy to include it?
+
+3. Your read() loop — This is probably why you're getting nothing
+This is the most important section:
+
+
+c
+while (!ft_strchr(line, SEP))
+{
+    if (read(fd, buffer->memory, BUFFER_SIZE) == -1)
+        return (NULL);
+    line = fill_from_buf(line, buffer);
+}
+There are three problems here.
+
+Problem A: You're ignoring the return value of read()
+You declared:
+
+
+c
+int ret_read;
+But never use it!
+
+You need to capture the number of bytes actually read:
+
+
+c
+ret_read = read(fd, buffer->memory, BUFFER_SIZE);
+Why does this matter?
+
+Imagine:
+
+BUFFER_SIZE is 14.
+
+Your file contains only 5 characters.
+
+read() returns 5.
+
+You need to know that only five characters are valid.
+
+Problem B: Your buffer isn't necessarily null-terminated
+Suppose your previous buffer contained:
+
+
+text
+"ABCDEFGHIJKLMN"
+Then you read only:
+
+
+text
+"XYZ"
+The buffer could still contain old characters after XYZ.
+
+You must explicitly terminate the newly read data:
+
+
+c
+buffer->memory[ret_read] = '\0';
+This is safe because you allocated BUFFER_SIZE + 1 characters.
+
+Problem C: You're not handling EOF
+read() has three possible outcomes:
+
+Return value
+
+Meaning
+
+> 0
+
+Number of bytes read
+
+0
+
+EOF
+
+-1
+
+Error
+
+Your current code only handles -1.
+
+Imagine reaching EOF without finding a newline.
+
+Your loop will continue forever because read() keeps returning zero, and line never gets a newline.
+
+You need to distinguish between:
+
+EOF with an accumulated line: return that line.
+
+EOF with an empty line: return NULL.
+
+This is essential for GNL.
+
+4. Your get_next_line() has some memory leaks
+Let's identify them.
+
+Leak A: Initialization failure
+
+c
+if (!buffer)
+{
+    buffer = init_buffer();
+    if (!buffer)
+        return (NULL);
+}
+You already allocated line before this.
+
+If buffer initialization fails, you lose the allocation.
+
+You need to free line before returning.
+
+Leak B: Read error
+
+c
+if (read(fd, buffer->memory, BUFFER_SIZE) == -1)
+    return (NULL);
+Again, line is allocated.
+
+You're returning without freeing it.
+
+Leak C: Allocation failure inside your helper functions
+Consider:
+
+
+c
+line = fill_from_buf(line, buffer);
+Inside fill_from_buf():
+
+
+c
+to_add = malloc(i + line_len + 1);
+if (!to_add)
+    return (NULL);
+If allocation fails:
+
+to_add is NULL.
+
+line is still allocated.
+
+You overwrite the original pointer with NULL.
+
+You've lost access to the original allocation.
+
+A good solution is to use a temporary pointer:
+
+
+c
+char *new_line;
+
+new_line = fill_from_buf(line, buffer);
+if (!new_line)
+{
+    free(line);
+    return (NULL);
+}
+line = new_line;
+However, if you do this, make sure your helper functions don't also free line on failure. Establish one clear ownership rule.
+
+My recommendation: Let the caller manage the original line if allocation fails. Your helper should free it only after successfully creating the replacement.
+
+5. Your ft_memmove() has a subtle C issue
+Your implementation:
+
+
+c
+if (dest < src)
+This is potentially undefined behaviour in C.
+
+Relational comparisons between pointers to unrelated objects aren't generally defined by the C standard.
+
+For a 42 project, your implementation might work on your machine, but it's worth understanding.
+
+Also:
+
+
+c
+if (!dest && !src)
+    return (dest);
+I'd change the condition to:
+
+
+c
+if (!dest || !src)
+    return (dest);
+Although standard memmove() expects valid pointers when n > 0, so don't rely on this as a substitute for validating your inputs.
+
+6. Why is your sanitizer reporting memory leaks?
+Based on your code, I'd investigate these allocations first:
+
+Allocation
+
+Potential problem
+
+malloc(1) in GNL
+
+Not freed on initialization/read errors
+
+malloc(sizeof(t_buffer))
+
+Persistent allocation; needs cleanup eventually
+
+malloc(i + line_len + 1)
+
+Original line can be lost on allocation failure
+
+malloc((i - nx_in + 1))
+
+Same allocation-failure issue
+
+One important distinction:
+
+Your static buffer is intentionally persistent between calls. It isn't necessarily a leak during normal execution.
+
+However, if you want LeakSanitizer to report zero leaks at program exit, you need to think about how that allocation is eventually released.
+
+For debugging, compile with:
+
+
+bash
+cc -Wall -Wextra -Werror -g -fsanitize=address \
+get_next_line.c get_next_line_utils.c main.c
+Run:
+
+
+bash
+./a.out
+And pay attention to the Direct leak and Indirect leak sections.
+
+7. Something I'd change about your debugging process
+Remove this eventually:
+
+
+c
+printf("|%s\n|", line);
+But for now, I'd actually add some more informative debugging output:
+
+
+c
+printf("nx_in: %d\n", buffer->nx_in);
+printf("buffer: [%s]\n", buffer->memory);
+printf("line: [%s]\n", line);
+printf("read: %d\n", ret_read);
+This will help you understand exactly what happens during each iteration.
+
+Just remember that %s is only safe when your buffer is properly null-terminated.
+
+8. Your next debugging challenge
+I don't want to rewrite your implementation because you're clearly learning the important stuff by building it yourself.
+
+Instead, here's what I'd fix, in this order:
+
+GNL debugging checklist
+
+0/7 fixed
+
+Fix fill_buf_remains() so it includes the newline and handles nx_in == -1 safely.
+
+Fix fill_from_buf() so it includes the newline.
+
+Capture read()'s return value and null-terminate the buffer.
+
+Handle EOF without entering an infinite loop.
+
+Handle allocation failures without losing the original line pointer.
+
+Handle read errors and free allocated memory.
+
+Run AddressSanitizer and test multiple consecutive calls.
+One final thing I want you to understand
+Your nx_in approach has one particularly important edge case.
+
+Imagine your buffer contains:
+
+
+text
+"Hello\nWorld\nAgain"
+After your first call:
+
+
+text
+Returned: "Hello\n"
+nx_in:    6
+After your second call:
+
+
+text
+Returned: "World\n"
+nx_in:    12
+After your third call:
+
+
+text
+Returned: "Again"
+nx_in:    -1
+This is exactly the behaviour your implementation should aim for.
+
+Your cursor-based design is absolutely viable. Just remember that the buffer's valid contents, the cursor position, and the number of bytes read are three separate pieces of information.
+
+One last request: Can you paste the actual AddressSanitizer/LeakSanitizer output? Especially the Direct leak section and its allocation stack trace.
+
+I can then pinpoint which allocation you're losing rather than just guessing from the code. 😎
+
+
+GET_NEXT_LINE – DEBUGGING NOTES
+1. Buffer architecture
+Keep the nx_in cursor approach. It's perfectly valid.
+nx_in points to the first unconsumed character.
+nx_in == -1 means there is no preserved data.
+Remember: buffer contents, cursor position and bytes read are three separate things.
+2. fill_buf_remains()
+Handle nx_in == -1 before accessing the buffer.
+Copy from &buffer->memory[nx_in], NOT from the beginning.
+Include \n in the returned line.
+Ensure the null terminator is within allocated memory.
+Handle malloc failure without leaking line.
+3. fill_from_buf()
+Include the newline when copying.
+Remember: if newline is at index 5, you need to copy 6 characters.
+Check allocation sizes carefully.
+Don't lose the original line pointer if malloc fails.
+4. read() implementation
+Capture the return value: ret_read = read(fd, buffer->memory, BUFFER_SIZE);
+Handle all three outcomes:
+ret_read > 0: bytes successfully read.
+ret_read == 0: EOF.
+ret_read == -1: read error.
+Null-terminate after the actual number of bytes read: buffer->memory[ret_read] = '\0';
+Don't process stale characters left in the buffer.
+5. EOF handling
+EOF with accumulated characters: return the remaining line.
+EOF with no accumulated characters: return NULL.
+Avoid infinite loops when read() returns 0.
+6. Memory management
+Free line if buffer initialization fails.
+Free line if read() fails.
+Don't overwrite the original line pointer if a helper's malloc fails.
+Consider using a temporary pointer: new_line = fill_from_buf(line, buffer);
+Free the static buffer when its lifetime ends, so LeakSanitizer doesn't report it at program exit.
+7. ft_memmove()
+Avoid relational comparisons between unrelated pointers (dest < src).
+Check pointer validity and handle overlapping memory correctly.
+8. Testing scenarios
+File contents	Expected result
+Hello\nWorld	Hello\n, then World
+Hello	Hello at EOF
+\nWorld	\n, then World
+Hello\n	Hello\n, then NULL
+Empty file	NULL
+Hello\nWorld\nAgain	Three separate lines
+
+Test with BUFFER_SIZE = 1, 2, 14 and 1000.
+
+9. Debugging
+
+Compile with:
+
+-Wall -Wextra -Werror -g -fsanitize=address
+
+Inspect LeakSanitizer output:
+
+Direct leak
+Indirect leak
+Allocation stack trace
+TOMORROW'S PRIORITY
+Fix fill_buf_remains().
+Fix fill_from_buf().
+Implement correct read() handling.
+Implement EOF handling.
+Fix memory leaks.
+Test multiple consecutive calls.
+Run AddressSanitizer.
+
+REMEMBER: Don't rewrite everything. The cursor-based architecture is viable. Fix the individual pieces and understand why they work.
