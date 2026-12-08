@@ -1,0 +1,14 @@
+
+Fix the out-of-bounds write in fill_from_buf().
+
+Fix the memory[-1] calculation in update_nx_idx().
+
+Fix the dangling static buffer pointer after free().
+
+Handle read() returning -1 separately from EOF.
+
+Fix malloc failure cleanup in both fill functions.
+
+Fix the invalid file descriptor memory leak.
+
+Test repeated calls after EOF.

@@ -6,7 +6,7 @@
 /*   By: akadirog <akadirog@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/12/03 14:03:56 by akadirog      #+#    #+#                 */
-/*   Updated: 2026/12/04 21:50:18 by akadirog      ########   odam.nl         */
+/*   Updated: 2026/12/08 15:50:37 by akadirog      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,7 @@ void	*ft_memmove(void *dest, const void *src, size_t n)
 	return (dest);
 }
 
-// Allocate memory of buffer->memory sets all bytes to 0 
+// Allocate memory for struct buffer and all bytes of buffer->memory set to 0 
 // sets nx_in = -1
 t_buffer *init_buffer(void)
 {
@@ -130,6 +130,7 @@ char	*fill_from_buf(char *line, t_buffer *buffer, int ret_read)
 	int		i;
 
 	// printf("entered: (fill_from_buf)\n");
+	// printf("line: %s\n", line);
 	line_len = ft_strlen(line);
 	i = 0;
 	while (buffer->memory[i] && buffer->memory[i] != SEP && i < ret_read - 1)
@@ -137,9 +138,11 @@ char	*fill_from_buf(char *line, t_buffer *buffer, int ret_read)
 	to_add = malloc(i + line_len + 1);
 	if (!to_add)
 		return (NULL);
+	// printf (" i: %d , line_len: %d , ret_read: %d\n", i , line_len, ret_read);
 	ft_memmove(to_add, line, line_len);
 	ft_memmove(&to_add[line_len], buffer->memory, ret_read);
 	to_add[i + line_len + 1] = '\0';
+	// printf("read return: %d to_add: |%s|\n", ret_read, to_add);
 	update_nx_idx(buffer);
 	free(line);
 	// printf("--our buffer after filling:\n memory: %s\n nx_in:  %d\n", buffer->memory, buffer->nx_in);
@@ -182,18 +185,36 @@ char	*get_next_line(int fd)
 		// printf("line doesn't have SEP we are copying...\n our buffer BEFORE read:\n memory: %s\n nx_in:  %d\n", buffer->memory, buffer->nx_in);
 		ret_read = read(fd, buffer->memory, BUFFER_SIZE);
 		// printf("%zd bytes have been read\n our buffer AFTER read:\n memory: %s\n nx_in:  %d\n",ret_read, buffer->memory, buffer->nx_in);
-		if (ret_read  == 0)
-		{
-			if (line[0] == '\0')
-			{
-				free(line);
-				return (NULL);
-			}	
-			return (line);
-		}
+		if(ret_read < BUFFER_SIZE)
+			return (buffer_trim(buffer, line, ret_read));
 		line = fill_from_buf(line, buffer, ret_read);
 		// printf("LINE:|%s|\n", line);
 	}
-	// printf("RETURN:|%s|\n", line);
+	return (line);
+}
+
+char *buffer_trim(t_buffer *buffer, char *line, int ret_read)
+{
+	int	i;
+
+	printf(" buffer: %s\n line: %s\n nx_in: %d\n ret_read: %d\n", buffer->memory, line, buffer->nx_in, ret_read);
+	if (ret_read <= 0)
+	{
+		free(buffer);
+		if (ret_read == -1 || line[0] == '\0')
+		{
+			free (line);
+			return (NULL);
+		}
+		return (line);
+	}
+	i = ret_read;
+	while(i < BUFFER_SIZE)
+	{
+		buffer->memory[i] = '\0';
+		i++;
+	}
+	line = fill_from_buf(line, buffer, ret_read);
+	// printf(" *******************\n buffer: %s\n line: %s\n nx_in: %d\n ret_read: %d\n", buffer->memory, line, buffer->nx_in, ret_read);
 	return (line);
 }

@@ -6,7 +6,7 @@
 /*   By: akadirog <akadirog@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/11/20 14:30:39 by akadirog      #+#    #+#                 */
-/*   Updated: 2026/12/04 21:19:21 by akadirog      ########   odam.nl         */
+/*   Updated: 2026/12/08 15:50:07 by akadirog      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ int	main(int argc, char *argv[])
 
 	fd = open(argv[1], O_RDONLY);
 	wHATTEFUCKITERATOR = 0;
-	while(wHATTEFUCKITERATOR++ < 14)
+	while(wHATTEFUCKITERATOR++ < 9)
 	{
 		result = get_next_line(fd);
 		printf ("%s", result);
