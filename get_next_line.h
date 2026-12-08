@@ -6,7 +6,7 @@
 /*   By: akadirog <akadirog@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/11/18 18:19:34 by akadirog      #+#    #+#                 */
-/*   Updated: 2026/12/07 17:30:54 by akadirog      ########   odam.nl         */
+/*   Updated: 2026/12/08 16:12:15 by akadirog      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,12 +33,10 @@ typedef struct s_buffer
 //GNL functions
 char	*get_next_line(int fd);
 char 	*buffer_trim(t_buffer *buffer, char *line, int ret_read);
-// char	*make_line(char *line);
 
 //utilities
 size_t	ft_strlen(const char *s);
 char	*ft_strchr(const char *s, int c);
 void	*ft_memmove(void *dest, const void *src, size_t n);
-// char	*ft_strjoin(char *s1, char const *s2);
 
 #endif
