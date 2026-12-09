@@ -6,7 +6,7 @@
 /*   By: akadirog <akadirog@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/11/20 14:30:39 by akadirog      #+#    #+#                 */
-/*   Updated: 2026/12/08 19:25:44 by akadirog      ########   odam.nl         */
+/*   Updated: 2026/12/09 16:11:35 by akadirog      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,17 +17,14 @@
 int	main(int argc, char *argv[])
 {
 	int		fd;
-	char	*result;
-	int		wHATTEFUCKITERATOR;
+	char	*line;
 
 	fd = open(argv[1], O_RDONLY);
 	(void)argc;
-	wHATTEFUCKITERATOR = 0;
-	while(wHATTEFUCKITERATOR++ < 7)
+	while ((line = get_next_line(fd)))
 	{
-		result = get_next_line(fd);
-		printf ("%s", result);
-		free(result);
+		printf("%s", line);
+		free(line);
 	}
 	return (0);
 }

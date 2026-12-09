@@ -1,3 +1,1 @@
-_This project has been created as part of the 42 curriculum by akadirog_
-kajshdka
-evilmaze
+_This project has been created as part of the 42 curriculum by \<akadirog>_

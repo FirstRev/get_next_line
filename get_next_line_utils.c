@@ -6,7 +6,7 @@
 /*   By: akadirog <akadirog@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/11/24 15:41:49 by akadirog      #+#    #+#                 */
-/*   Updated: 2026/12/08 16:11:52 by akadirog      ########   odam.nl         */
+/*   Updated: 2026/12/09 16:18:26 by akadirog      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,4 +64,22 @@ void	*ft_memmove(void *dest, const void *src, size_t n)
 		}
 	}
 	return (dest);
+}
+
+t_buffer	*init_buffer(void)
+{
+	t_buffer	*new_buf;
+	int			i;
+
+	new_buf = malloc(sizeof(t_buffer));
+	if (new_buf == NULL)
+		return (NULL);
+	i = 0;
+	while (i < BUFFER_SIZE + 1)
+	{
+		new_buf->memory[i] = '\0';
+		i++;
+	}
+	new_buf->nx_in = -1;
+	return (new_buf);
 }
