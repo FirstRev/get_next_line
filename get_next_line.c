@@ -6,7 +6,7 @@
 /*   By: akadirog <akadirog@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/12/03 14:03:56 by akadirog      #+#    #+#                 */
-/*   Updated: 2026/12/09 16:43:15 by akadirog      ########   odam.nl         */
+/*   Updated: 2026/12/10 13:31:16 by akadirog      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,15 +15,14 @@
 void	update_nx_idx(t_buffer *buffer)
 {
 	char	*ptr;
+	int		i;
 
-	if (buffer->nx_in == -1)
-		ptr = ft_strchr(&buffer->memory[0], SEP);
-	else
-		ptr = ft_strchr(&buffer->memory[buffer->nx_in], SEP);
-	if (ptr && *ptr && *(ptr + 1))
-	{
-		buffer->nx_in += ptr - &buffer->memory[buffer->nx_in] + 1;
-	}
+	i = buffer->nx_in;
+	if (i == -1)
+		i = 0;
+	ptr = ft_strchr(&buffer->memory[i], SEP);
+	if (ptr && *(ptr + 1))
+		buffer->nx_in = ptr - buffer->memory + 1;
 	else
 		buffer->nx_in = -1;
 }
@@ -76,20 +75,13 @@ char	*validate_line(t_buffer **buffer, char *line, int ret_read)
 		*buffer = NULL;
 		if (ret_read == -1 || line[0] == '\0')
 		{
-			free (line);
+			free(line);
 			return (NULL);
 		}
 		return (line);
 	}
 	return (line);
 }
-
-// BUFFER STRUCT;
-//has buffer->memory string contains BUFFER_SIZE +1 elements
-//for null terminator '\0' for using it safely in other functions
-//has nx_index integer -1 on initialization and when there is no SEP
-//nx_in should have the value of the index of the first characther comes afer '\n'
-//valid nx_index can be in range of [0-BUFFER_SIZE]
 
 char	*get_next_line(int fd)
 {

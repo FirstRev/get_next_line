@@ -6,7 +6,7 @@
 /*   By: akadirog <akadirog@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/11/20 14:30:39 by akadirog      #+#    #+#                 */
-/*   Updated: 2026/12/09 16:11:35 by akadirog      ########   odam.nl         */
+/*   Updated: 2026/12/10 13:44:04 by akadirog      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,5 +26,14 @@ int	main(int argc, char *argv[])
 		printf("%s", line);
 		free(line);
 	}
+	// int i = 0;
+	// while (i < 1)
+	// {
+	// 	line = get_next_line(fd);
+	// 	printf("%s", line);
+	// 	free(line);
+	// 	i++;
+	// }
+	close(fd);
 	return (0);
 }
